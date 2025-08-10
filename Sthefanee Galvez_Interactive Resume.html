@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sthefanee Galvez | Interactive Resume</title>
+    <!-- Chosen Palette: Calm Corporate -->
+    <!-- Application Structure Plan: A single-page portfolio application designed to be more engaging than a static resume. The structure prioritizes user interaction and quick access to key information. It includes: 1. A header with contact info. 2. An interactive 'Core Competencies' section with clickable cards to reveal detailed skills, making it easy for a recruiter to see alignment. 3. A 'Key Achievements' dashboard with Chart.js visualizations to make quantitative data impactful and digestible. 4. An interactive vertical timeline for 'Career Journey', which keeps the UI clean by hiding details until a role is clicked. This non-linear structure allows recruiters to explore the information that is most relevant to them first, enhancing usability and engagement. -->
+    <!-- Visualization & Content Choices: 1. Core Competencies (Organize/Inform): Used clickable cards to categorize skills. This allows for a clean overview while providing depth on demand. Interaction is handled by JS to update a central display area. 2. Key Achievements (Compare/Inform): Used Chart.js to create a donut chart for client retention and a bar chart for key growth metrics. This visualizes impact far better than text alone. Justification: Visual data is processed faster and is more memorable. 3. Career Journey (Organize/Change): A JS-powered interactive timeline was chosen over a static list to manage a large amount of information without overwhelming the user. It encourages exploration. 4. Tech Stack (Organize): A simple, clean list within the competency cards is more direct and professional than a complex visualization for this context. Justification: Clarity and speed for a recruiter. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f7f4;
+            color: #333;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 350px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+                max-height: 400px;
+            }
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -30px;
+            top: 8px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background-color: #4a5568;
+            border: 3px solid #f8f7f4;
+        }
+        .timeline-path::before {
+            content: '';
+            position: absolute;
+            left: -23px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background-color: #cbd5e0;
+        }
+        .competency-card.active {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            border-color: #38b2ac;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="container mx-auto p-4 sm:p-8 max-w-6xl">
+
+        <!-- Header Section -->
+        <header class="text-center mb-16">
+            <h1 class="text-5xl md:text-6xl font-bold text-gray-800">Sthefanee Galvez</h1>
+            <p class="text-xl md:text-2xl text-teal-600 mt-2">CEO & Virtual Executive Assistant</p>
+            <div class="mt-6 flex justify-center items-center space-x-6 text-gray-600">
+                <a href="mailto:sthefanee.galvez@zohomail.com" class="hover:text-teal-600 transition-colors">sthefanee.galvez@zohomail.com</a>
+                <span>&bull;</span>
+                <a href="https://www.linkedin.com/in/sthefanee-galvez/" target="_blank" class="hover:text-teal-600 transition-colors">LinkedIn</a>
+                <span>&bull;</span>
+                <a href="https://remotesellessenceos.com/" target="_blank" class="hover:text-teal-600 transition-colors">Portfolio</a>
+            </div>
+        </header>
+
+        <!-- Core Competencies Section -->
+        <section id="competencies" class="mb-20">
+            <h2 class="text-3xl font-bold text-center mb-4 text-gray-800">Core Competencies</h2>
+            <p class="text-center text-gray-600 max-w-3xl mx-auto mb-12">
+                This section outlines my primary areas of expertise. As a business founder and EA, I've developed a unique blend of technical automation skills and high-level operational strategy. Click on each card to explore the specific tools and skills I use to drive efficiency and growth.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+                <div id="ai-card" class="competency-card bg-white p-6 rounded-lg shadow-md border-2 border-transparent cursor-pointer transition-all duration-300 active" onclick="showCompetency('ai')">
+                    <h3 class="font-bold text-lg text-gray-800">AI & Workflow Automation</h3>
+                </div>
+                <div id="ops-card" class="competency-card bg-white p-6 rounded-lg shadow-md border-2 border-transparent cursor-pointer transition-all duration-300" onclick="showCompetency('ops')">
+                    <h3 class="font-bold text-lg text-gray-800">Admin & Operational Excellence</h3>
+                </div>
+                <div id="research-card" class="competency-card bg-white p-6 rounded-lg shadow-md border-2 border-transparent cursor-pointer transition-all duration-300" onclick="showCompetency('research')">
+                    <h3 class="font-bold text-lg text-gray-800">Sourcing & Research</h3>
+                </div>
+                <div id="comm-card" class="competency-card bg-white p-6 rounded-lg shadow-md border-2 border-transparent cursor-pointer transition-all duration-300" onclick="showCompetency('comm')">
+                    <h3 class="font-bold text-lg text-gray-800">Reporting & Communication</h3>
+                </div>
+            </div>
+            <div id="competency-details" class="bg-white p-8 rounded-lg shadow-lg min-h-[200px]">
+                <!-- Details will be injected here by JS -->
+            </div>
+        </section>
+
+        <!-- Key Achievements Section -->
+        <section id="achievements" class="mb-20">
+            <h2 class="text-3xl font-bold text-center mb-4 text-gray-800">Key Achievements Dashboard</h2>
+             <p class="text-center text-gray-600 max-w-3xl mx-auto mb-12">
+                Data tells a story of impact. This dashboard visualizes key metrics from my career, showcasing tangible results in areas like client retention, business efficiency, and growth. These charts represent the measurable outcomes of strategic planning and execution.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h3 class="font-bold text-center mb-4">Client Retention Rate</h3>
+                    <div class="chart-container">
+                        <canvas id="retentionChart"></canvas>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h3 class="font-bold text-center mb-4">Business Growth Metrics</h3>
+                    <div class="chart-container">
+                        <canvas id="growthChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Career Journey Section -->
+        <section id="experience">
+            <h2 class="text-3xl font-bold text-center mb-4 text-gray-800">Interactive Career Journey</h2>
+            <p class="text-center text-gray-600 max-w-3xl mx-auto mb-12">
+                My professional path has provided me with a diverse range of experiences, from founding a business to supporting high-level executives. This timeline is an interactive way to explore my work history. Click on any role to see the specific responsibilities and accomplishments from that position.
+            </p>
+            <div class="relative timeline-path pl-8">
+                <!-- Experience items will be injected here by JS -->
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        const competencyData = {
+            ai: {
+                title: 'AI & Workflow Automation',
+                content: `
+                    <p class="mb-4 text-gray-700">I specialize in designing and implementing automated solutions to boost productivity and streamline data flows. I have experience with a variety of AI tools and principles, including prompt engineering and RPA.</p>
+                    <h4 class="font-semibold mb-2">Tools:</h4>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="bg-teal-100 text-teal-800 px-3 py-1 rounded-full text-sm">Zapier</span>
+                        <span class="bg-teal-100 text-teal-800 px-3 py-1 rounded-full text-sm">Make</span>
+                        <span class="bg-teal-100 text-teal-800 px-3 py-1 rounded-full text-sm">n8n</span>
+                        <span class="bg-teal-100 text-teal-800 px-3 py-1 rounded-full text-sm">GoHighLevel</span>
+                        <span class="bg-teal-100 text-teal-800 px-3 py-1 rounded-full text-sm">ChatGPT</span>
+                        <span class="bg-teal-100 text-teal-800 px-3 py-1 rounded-full text-sm">RPA</span>
+                        <span class="bg-teal-100 text-teal-800 px-3 py-1 rounded-full text-sm">ClickUp</span>
+                        <span class="bg-teal-100 text-teal-800 px-3 py-1 rounded-full text-sm">Adobe Creative Suite</span>
+                        <span class="bg-teal-100 text-teal-800 px-3 py-1 rounded-full text-sm">Canva</span>
+                        <span class="bg-teal-100 text-teal-800 px-3 py-1 rounded-full text-sm">WordPress</span>
+                    </div>
+                    <h4 class="font-semibold mt-4 mb-2">Competencies:</h4>
+                    <ul class="list-disc list-inside text-gray-600">
+                        <li>AI-driven workflow design & prompt engineering</li>
+                        <li>AI agent maintenance & new tool implementation</li>
+                        <li>Robotic Process Automation (RPA) principles</li>
+                        <li>Digital Marketing Strategy & Content Creation</li>
+                        <li>Web Design & Graphic Design Principles</li>
+                    </ul>
+                `
+            },
+            ops: {
+                title: 'Administrative & Operational Excellence',
+                content: `
+                    <p class="mb-4 text-gray-700">With over a decade of experience, I excel at managing complex administrative functions and creating efficient operational systems. My expertise includes complex calendar management, SOP creation, and stakeholder communications.</p>
+                    <h4 class="font-semibold mb-2">Tools:</h4>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-sm">Google Workspace</span>
+                        <span class="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-sm">Microsoft Office Suite</span>
+                        <span class="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-sm">Dubsado</span>
+                        <span class="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-sm">Airtable</span>
+                         <span class="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-sm">Salesforce</span>
+                         <span class="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-sm">HubSpot</span>
+                         <span class="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-sm">ClickUp</span>
+                         <span class="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-sm">Notion</span>
+                         <span class="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-sm">Trello</span>
+                         <span class="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-sm">Asana</span>
+                         <span class="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-sm">QuickBooks</span>
+                         <span class="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-sm">Shopify</span>
+                    </div>
+                    <h4 class="font-semibold mt-4 mb-2">Competencies:</h4>
+                    <ul class="list-disc list-inside text-gray-600">
+                        <li>Complex calendar & meeting coordination</li>
+                        <li>SOP creation and maintenance</li>
+                        <li>Documentation and NDA management</li>
+                        <li>Executive & stakeholder communications</li>
+                        <li>Financial management & contract negotiation</li>
+                        <li>Project management & workflow optimization</li>
+                    </ul>
+                `
+            },
+            research: {
+                title: 'Sourcing & Research',
+                content: `
+                    <p class="mb-4 text-gray-700">I possess a strong analytical ability to conduct research, evaluate data, and synthesize findings for executive decision-making. My experience includes online marketplace research and data analysis for strategic insights.</p>
+                    <h4 class="font-semibold mb-2">Tools:</h4>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="bg-pink-100 text-pink-800 px-3 py-1 rounded-full text-sm">Google Workspace</span>
+                        <span class="bg-pink-100 text-pink-800 px-3 py-1 rounded-full text-sm">CRM Platforms</span>
+                        <span class="bg-pink-100 text-pink-800 px-3 py-1 rounded-full text-sm">Talen.ai</span>
+                        <span class="bg-pink-100 text-pink-800 px-3 py-1 rounded-full text-sm">Google Ads</span>
+                        <span class="bg-pink-100 text-pink-800 px-3 py-1 rounded-full text-sm">SEO</span>
+                    </div>
+                    <h4 class="font-semibold mt-4 mb-2">Competencies:</h4>
+                    <ul class="list-disc list-inside text-gray-600">
+                        <li>Online marketplace & off-market research</li>
+                        <li>Drafting clear, actionable briefings</li>
+                        <li>Deal pipeline management & KPI tracking</li>
+                        <li>Data evaluation & insights synthesis</li>
+                        <li>Market research & trend analysis</li>
+                        <li>Sales and Business Development</li>
+                    </ul>
+                `
+            },
+            comm: {
+                title: 'Reporting & Communication',
+                content: `
+                    <p class="mb-4 text-gray-700">My communication skills are tailored for executive audiences, ensuring clarity, conciseness, and professionalism in all interactions. I am a bilingual professional who can facilitate communication with diverse stakeholders.</p>
+                    <h4 class="font-semibold mt-4 mb-2">Competencies:</h4>
+                    <ul class="list-disc list-inside text-gray-600">
+                        <li>Executive-level writing and succinct report drafting</li>
+                        <li>Bilingual (Spanish/English) communication</li>
+                        <li>Client relationship management</li>
+                        <li>Confident verbal communication and presentation</li>
+                        <li>Cross-functional team collaboration</li>
+                        <li>Sales Collaboration & Conflict Resolution</li>
+                        <li>Customer Focus</li>
+                    </ul>
+                `
+            }
+        };
+
+        const experienceData = [
+            {
+                role: 'CEO and Virtual Executive Assistant',
+                company: 'Remote Sell Essence',
+                period: 'April 2020 – Present',
+                points: [
+                    'Founded and manage a woman-owned online business, strategically applying AI and automation to streamline workflows and enhance operational efficiency.',
+                    'Implement automated administrative systems and project tracking in tools like GoHighLevel, Notion, Dubsado, and ClickUp, increasing business efficiency by 30%.',
+                    'Track and analyze key performance indicators (KPIs) for promotional campaigns and sales funnels, providing consistent reporting on performance metrics.',
+                    'Spearhead market research and competitor analysis to inform strategic decisions, identifying opportunities and growing customer reach by 25% through strategic use of AI.',
+                    'Manage all executive-level support for a diverse client base, including complex calendar management, financial administration, and stakeholder communication.',
+                    'Cultivate robust client relationships and manage contract negotiations with partners, achieving a 95% client retention rate.'
+                ]
+            },
+            {
+                role: 'Virtual Executive Assistant to DSP Supervisor & Program Director',
+                company: 'Quality Touch Community Care',
+                period: 'July 2025 - Present',
+                points: [
+                    'Manage and prioritize daily email correspondence and a comprehensive task board, ensuring timely follow-up and completion of critical items.',
+                    'Facilitate clear and responsive communication by managing incoming inquiries, drafting professional emails, and maintaining outreach logs.',
+                    'Communicate proficiently with Spanish-speaking stakeholders, handling messages professionally and efficiently.',
+                    'Assist with various special projects, including form development and visual aid creation, contributing to successful program execution.'
+                ]
+            },
+            {
+                role: 'Remote Administrative & Communication Support Assistant',
+                company: 'Quality Touch Community Care',
+                period: 'May 2025 - July 2025',
+                points: [
+                    'Managed and monitored company email communications, ensuring timely and professional responses and reducing average response time by 20%.',
+                    'Provided bilingual (English/Spanish) support, acting as a key liaison between the company, clients, and team members to resolve 90% of inquiries on first contact.',
+                    'Maintained organizational effectiveness by overseeing internal systems and CRM platforms (HubSpot, Salesforce, GoHighLevel), ensuring timely, accurate task completion.',
+                    'Supported high-level documentation and contract management, contributing to seamless business flow and productivity.'
+                ]
+            },
+             {
+                role: 'Sales Specialist',
+                company: 'Blxck One Group',
+                period: 'January 2024 - April 2025',
+                points: [
+                    'Developed and executed strategies to generate leads through compelling social media content and online searches.',
+                    'Exceeded monthly sales targets by 40% or higher, consistently achieving over $35,000 in revenue within six months.',
+                    'Conducted over 50 product demonstrations and sales presentations per month, leading to a 40% conversion rate for new accounts.',
+                    'Conducted thorough needs assessments of prospective clients to drive sales and achieve business objectives.',
+                    'Identified and escalated high-value opportunities, generating an additional 15% increase in large-scale contract closures.'
+                ]
+            },
+             {
+                role: 'Talent Acquisition Partner',
+                company: 'THCO - We Are Hiring',
+                period: 'January 2024 - April 2025',
+                points: [
+                    'Utilized Talen.ai to pinpoint potential clients and identify key hiring decision-makers.',
+                    'Scheduled over 100 qualified appointments daily, consistently achieving a 40% appointment-to-sale conversion rate.',
+                    'Collaborated with the sales team to generate over $500,000 in new business revenue.'
+                ]
+            },
+            {
+                role: 'Appointment Setting Specialist - B2B Sales Development',
+                company: 'TeamingPro',
+                period: 'May 2021 - December 2023',
+                points: [
+                    'Led appointment generation initiatives for TeamingPro\'s BD Accelerator program, a B2B networking platform.',
+                    'Conducted strategic outbound calls to business owners and decision-makers, qualifying prospects for Teaming Pro\'s BD Accelerator program.',
+                    'Achieved a daily average of 100+ qualified appointments, significantly contributing to the sales pipeline.',
+                    'Maintained a consistent appointment-to-show rate of 80% through effective follow-up strategies, maximizing sales team efficiency.'
+                ]
+            },
+            {
+                role: 'Regional Sales Partner',
+                company: 'Fleekminds',
+                period: 'April 2020 - April 2021',
+                points: [
+                    'Spearheaded comprehensive business development and lead generation, identifying and prospecting new clients in the Norwegian market for software and IT staffing.',
+                    'Developed and executed strategic sales plans, consistently exceeding regional sales and revenue targets by expanding market share and building a robust sales pipeline.',
+                    'Managed the full sales cycle, from preparing compelling proposals and quotes to expertly negotiating contract terms, pricing, and timelines with management.',
+                    'Conducted in-depth market research to identify emerging industry trends, competitor activities, and customer needs, informing strategic market expansion.'
+                ]
+            },
+            {
+                role: 'Administrative Assistant',
+                company: 'Our Lady of Mt. Carmel - St. Benedicta - St. Mary of the Assumption Roman Catholic Church',
+                period: 'January 2019 - March 2020',
+                points: [
+                    'Improved office efficiency by 20% through optimized scheduling, document management, and workflow enhancements.',
+                    'Reduced average response time to inquiries by 25%, resulting in increased customer satisfaction.',
+                    'Maintained 100% accuracy in calendar management, supply orders, and file organization, ensuring smooth daily operations.'
+                ]
+            },
+            {
+                role: 'Online Tutor',
+                company: 'UPchieve',
+                period: 'January 2016 - December 2018',
+                points: [
+                    'Provided online tutoring in 20+ subjects to over 200 low-income high school students, fostering academic growth and confidence.',
+                    'Improved student average grade by 15% based on pre- and post-tutoring assessments, indicating the effectiveness of instructional support.',
+                    'Achieved a student satisfaction rating of 90% based on feedback surveys, reflecting positive student experiences and engagement.',
+                    'Increased student participation rates by 20% through interactive teaching methods and personalized support.'
+                ]
+            },
+            {
+                role: 'Administrative Assistant',
+                company: 'Bellevue Hospital Center - Dermatology Department',
+                period: 'January 2013 - January 2015',
+                points: [
+                    'Completed daily administrative tasks 20% faster than deadlines, demonstrating strong time management and organizational skills.',
+                    'Maintained 100% accuracy in data entry and records management, ensuring data integrity and minimizing errors.',
+                    'Improved interdepartmental communication efficiency by 15% through streamlined processes and effective information sharing.',
+                    'Reduced patient wait times for administrative assistance by 10% by optimizing workflow and prioritizing tasks effectively.'
+                ]
+            },
+            {
+                role: 'Third-Grade Teacher Assistant',
+                company: 'P.S. 10 A Magnet School for Math, Science, and Technology',
+                period: 'January 2012 - January 2013',
+                points: [
+                    'Supported classroom instruction for classes of 30+ students, achieving a 95% student engagement rate through innovative activities and lesson plans.',
+                    'Increased academic outcomes for 70% of underperforming students, utilizing differentiated instruction methods.',
+                    'Facilitated the inclusion of children with special needs, achieving individualized learning goals 10% faster than traditional methods.'
+                ]
+            }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            showCompetency('ai');
+            renderExperience();
+            renderCharts();
+        });
+
+        function showCompetency(key) {
+            const detailsContainer = document.getElementById('competency-details');
+            const data = competencyData[key];
+            detailsContainer.innerHTML = `
+                <h3 class="text-2xl font-bold mb-4 text-gray-800">${data.title}</h3>
+                ${data.content}
+            `;
+
+            document.querySelectorAll('.competency-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            document.getElementById(`${key}-card`).classList.add('active');
+        }
+
+        function renderExperience() {
+            const container = document.querySelector('.timeline-path');
+            let html = '';
+            experienceData.forEach((job, index) => {
+                html += `
+                    <div class="mb-8 relative timeline-item">
+                        <div class="cursor-pointer" onclick="toggleExperience(${index})">
+                            <h3 class="text-xl font-bold text-gray-800">${job.role}</h3>
+                            <p class="text-md text-gray-600">${job.company}</p>
+                            <p class="text-sm text-gray-500">${job.period}</p>
+                        </div>
+                        <div id="job-details-${index}" class="hidden mt-4 pl-4 border-l-2 border-teal-200">
+                            <ul class="list-disc list-inside space-y-2 text-gray-700">
+                                ${job.points.map(p => `<li>${p}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function toggleExperience(index) {
+            const detailsDiv = document.getElementById(`job-details-${index}`);
+            detailsDiv.classList.toggle('hidden');
+        }
+
+        function renderCharts() {
+            const retentionCtx = document.getElementById('retentionChart').getContext('2d');
+            new Chart(retentionCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Retained Clients', 'Other'],
+                    datasets: [{
+                        data: [95, 5],
+                        backgroundColor: ['#38b2ac', '#e6e6e6'],
+                        borderColor: ['#ffffff', '#ffffff'],
+                        borderWidth: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { enabled: true }
+                    }
+                }
+            });
+
+            const growthCtx = document.getElementById('growthChart').getContext('2d');
+            new Chart(growthCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Efficiency', 'Brand Visibility', 'Engagement'],
+                    datasets: [{
+                        label: '% Increase',
+                        data: [30, 40, 50],
+                        backgroundColor: ['#63b3ed', '#4fd1c5', '#f6ad55'],
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) { return value + '%' }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.parsed.y + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+    </script>
+</body>
+</html>
